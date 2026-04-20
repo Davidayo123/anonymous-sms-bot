@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Anonymous SMS Bot Dashboard — Send and track anonymous SMS messages.">
+  <title>AnonSMS — Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-pattern"></div>
+
+  <div class="page-wrapper">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <div class="navbar-brand">
+          <span class="brand-icon">🔐</span>
+          Anon<span>SMS</span>
+        </div>
+        <div class="navbar-user">
+          <div class="navbar-username">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <span class="user-label" id="user-label">User</span>
+          </div>
+          <button class="btn btn-ghost btn-logout" id="logout-btn">
+            🚪 Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: 28px; padding-bottom: 40px;">
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card animate-in">
+          <div class="stat-icon">📨</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total Sent</div>
+        </div>
+        <div class="stat-card animate-in">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-success">0%</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+        <div class="stat-card animate-in">
+          <div class="stat-icon">📅</div>
+          <div class="stat-value" id="stat-today">0</div>
+          <div class="stat-label">Today's Messages</div>
+        </div>
+        <div class="stat-card animate-in">
+          <div class="stat-icon">🏷️</div>
+          <div class="stat-value" id="stat-senders">0</div>
+          <div class="stat-label">Sender IDs Used</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Send SMS Panel -->
+        <div class="glass-card send-panel animate-in">
+          <div class="card-header">
+            <h2 class="card-title">📱 Send SMS</h2>
+          </div>
+          <div class="card-body">
+            <form id="sms-form">
+              <!-- Phone Number -->
+              <div class="form-group">
+                <label class="form-label" for="sms-phone">Recipient Phone Number</label>
+                <div class="phone-input-group">
+                  <div class="phone-prefix">
+                    <span>🌍</span>
+                    <span>+</span>
+                  </div>
+                  <input 
+                    type="tel" 
+                    id="sms-phone" 
+                    class="form-input" 
+                    placeholder="2348012345678"
+                    required
+                  >
+                </div>
+                <div class="text-muted mt-2" style="font-size: 12px;">Include country code without the + sign</div>
+              </div>
+
+              <!-- Message -->
+              <div class="form-group">
+                <label class="form-label" for="sms-message">Message</label>
+                <textarea 
+                  id="sms-message" 
+                  class="form-textarea" 
+                  placeholder="Type your message here..."
+                  maxlength="1600"
+                  required
+                ></textarea>
+                <div class="char-counter" id="char-counter">0 / 160 characters (1 SMS)</div>
+              </div>
+
+              <!-- Sender ID -->
+              <div class="form-group sender-id-section">
+                <label class="form-label" for="sender-id-select">Sender ID (Anonymous Name)</label>
+                <select id="sender-id-select" class="form-select">
+                  <option value="N-Alert">🔔 N-Alert (Termii Default)</option>
+                  <option value="Alert">🚨 Alert</option>
+                  <option value="Private">🔒 Private</option>
+                  <option value="Info">ℹ️ Info</option>
+                  <option value="Notify">📢 Notify</option>
+                  <option value="System">⚙️ System</option>
+                  <option value="Unknown">❓ Unknown</option>
+                  <option value="custom">✏️ Custom...</option>
+                </select>
+                <div class="custom-sender-wrapper" id="custom-sender-wrapper">
+                  <input 
+                    type="text" 
+                    id="custom-sender-id" 
+                    class="form-input no-icon" 
+                    placeholder="Enter custom sender ID (max 11 chars)"
+                    maxlength="11"
+                  >
+                </div>
+              </div>
+
+              <!-- Send Button -->
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="send-btn">
+                <span class="spinner"></span>
+                <span class="btn-text">🚀 Send Anonymous SMS</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Message History Panel -->
+        <div class="glass-card history-panel animate-in">
+          <div class="card-header">
+            <h2 class="card-title">📋 Message History</h2>
+          </div>
+          
+          <!-- Table Controls -->
+          <div class="card-body" style="padding-bottom: 0;">
+            <div class="table-controls">
+              <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input 
+                  type="text" 
+                  id="search-input" 
+                  class="search-input" 
+                  placeholder="Search messages..."
+                >
+              </div>
+              <select id="status-filter" class="filter-select">
+                <option value="">All Status</option>
+                <option value="sent">✅ Sent</option>
+                <option value="delivered">📬 Delivered</option>
+                <option value="queued">⏳ Queued</option>
+                <option value="failed">❌ Failed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Messages Table -->
+          <div class="messages-table-wrapper">
+            <table class="messages-table">
+              <thead>
+                <tr>
+                  <th>Recipient</th>
+                  <th>Message</th>
+                  <th>Sender ID</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="messages-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No messages yet</h3>
+            <p>Send your first anonymous SMS to get started!</p>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination" id="pagination" style="display: none;">
+            <div class="pagination-info" id="pagination-info">Showing 0-0 of 0</div>
+            <div class="pagination-controls" id="pagination-controls">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
